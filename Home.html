@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Home Inauguration Invitation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:linear-gradient(135deg,#1e1e1e,#000);
+  color:white;
+  overflow:hidden;
+  perspective:1200px;
+}
+
+.center{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  flex-direction:column;
+}
+
+input{
+  padding:12px;
+  border-radius:12px;
+  border:3px solid gold;
+  margin:10px;
+  width:250px;
+  text-align:center;
+  font-size:16px;
+  background:rgba(0,0,0,0.7);
+  color:white;
+  box-shadow:0 0 20px gold;
+}
+
+.btn{
+  padding:10px 30px;
+  border-radius:25px;
+  background:gold;
+  color:black;
+  font-weight:bold;
+  cursor:pointer;
+  margin:5px;
+  transition:0.3s;
+  box-shadow:0 0 20px gold;
+}
+
+.btn:hover{
+  background:#ffdc73;
+}
+
+.house-box{
+  position:relative;
+  width:90%;
+  max-width:450px;
+  transform-style:preserve-3d;
+  transition:transform 2s ease-in-out;
+}
+
+.house-zoom{
+  transform:scale(1.5) translateZ(200px);
+}
+
+.house-img{
+  width:100%;
+  border-radius:15px;
+}
+
+.heaven{
+  position:absolute;
+  top:-10%;
+  left:-10%;
+  width:120%;
+  height:120%;
+  display:flex;
+  z-index:10;
+}
+
+.door{
+  width:50%;
+  height:100%;
+  background:linear-gradient(145deg,#5a2e0f,#8b4513,#5a2e0f);
+  border:3px solid #caa64b;
+  position:relative;
+  transition:transform 2s;
+}
+
+.handle{
+  position:absolute;
+  width:20px;
+  height:20px;
+  background:gold;
+  border-radius:50%;
+  top:50%;
+  transform:translateY(-50%);
+}
+
+.left .handle{
+  right:15px;
+}
+
+.right .handle{
+  left:15px;
+}
+
+.left{
+  transform-origin:left;
+}
+
+.right{
+  transform-origin:right;
+}
+
+.open-left{
+  transform:rotateY(-135deg);
+}
+
+.open-right{
+  transform:rotateY(135deg);
+}
+
+.light{
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle,rgba(255,255,255,0.8),transparent);
+  opacity:0;
+  transition:1.5s;
+}
+
+.light-show{
+  opacity:1;
+}
+
+.hidden{
+  display:none;
+}
+
+.card{
+  background:rgba(0,0,0,0.85);
+  padding:25px;
+  border-radius:20px;
+  text-align:center;
+  max-width:400px;
+  border:3px solid gold;
+  box-shadow:0 0 30px gold;
+}
+
+h1{
+  color:white;
+}
+
+h3{
+  color:#caa64b;
+}
+
+.name-highlight{
+  background:black;
+  padding:6px 12px;
+  border-radius:10px;
+  border:2px solid gold;
+  box-shadow:0 0 15px gold;
+}
+
+@media(max-width:600px){
+  .card{
+    width:90%;
+    padding:18px;
+  }
+
+  input{
+    width:85%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<audio id="music" src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3"></audio>
+
+<div class="center" id="frameName">
+  <h2>🙏 Welcome</h2>
+  <input type="text" id="username" placeholder="Enter Your Name">
+  <div class="btn" onclick="nextFrame('name')">Next</div>
+</div>
+
+<div class="center hidden" id="framePhone">
+  <h2>📱 Enter Your Phone Number</h2>
+  <input type="text" id="phone" placeholder="Enter Phone Number">
+  <div class="btn" onclick="nextFrame('phone')">Next</div>
+</div>
+
+<div class="center hidden" id="frameLang">
+  <h2>🌐 Select Language</h2>
+
+  <div id="langButtons" class="hidden">
+    <div class="btn" onclick="startInvite('en')">English</div>
+    <div class="btn" onclick="startInvite('kn')">Kannada</div>
+    <div class="btn" onclick="startInvite('te')">Telugu</div>
+  </div>
+
+  <div class="btn" id="showLangBtn" onclick="showLanguages()">
+    Select Language
+  </div>
+</div>
+
+<div class="center hidden" id="homePage">
+  <div class="house-box" id="houseBox">
+
+    <img src="house.jpg" class="house-img">
+
+    <div class="light" id="light"></div>
+
+    <div class="heaven">
+      <div class="door left" id="leftDoor">
+        <div class="handle"></div>
+      </div>
+
+      <div class="door right" id="rightDoor">
+        <div class="handle"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="center hidden" id="detailsPage">
+  <div class="card">
+
+    <h1 id="invH1"></h1>
+
+    <p id="greetingText"></p>
+
+    <p id="invText"></p>
+
+    <h3 id="homeTitle"></h3>
+
+    <p id="inviter1"></p>
+
+    <p id="inviter2"></p>
+
+    <p id="invBless"></p>
+
+    <p id="invJoy"></p>
+
+    <a class="btn hidden" id="whatsappBtn" target="_blank">
+      📲 WhatsApp Map
+    </a>
+
+    <h2 id="thankYou" class="hidden"></h2>
+
+  </div>
+</div>
+
+<script>
+
+const texts = {
+
+  en:{
+    h1:"Home Inauguration Invitation",
+    invite:"With the blessings of God, we warmly invite you to our new home inauguration ceremony in Bagepalli.",
+    home:"Our Sweet Home",
+    inviter1:"Ramakrishnappa & Gangarathnamma",
+    inviter2:"Narasimhappa & Naagamma",
+    bless:"May this home be filled with prosperity, happiness, and divine blessings.",
+    joy:"Your presence will bring joy and make this day memorable.",
+    thankyou:"🙏 Thank You!"
+  },
+
+  kn:{
+    h1:"ಮನೆಯ ಉದ್ಘಾಟನೆ ಆಹ್ವಾನ",
+    invite:"ದೇವರ ಆಶೀರ್ವಾದದೊಂದಿಗೆ, ನಾವು ನಿಮಗೆ ನಮ್ಮ ಹೊಸ ಮನೆ ಪ್ರವೇಶ ಸಮಾರಂಭಕ್ಕೆ ಆತ್ಮೀಯವಾಗಿ ಆಹ್ವಾನಿಸುತ್ತೇವೆ.",
+    home:"ನಮ್ಮ ಸುಂದರ ಮನೆ",
+    inviter1:"ರಾಮಕೃಷ್ಣಪ್ಪ & ಗಂಗಾರತ್ನಮ್ಮ",
+    inviter2:"ನರಸಿಂಹಪ್ಪ & ನಾಗಮ್ಮ",
+    bless:"ಈ ಮನೆ ಸಂತೋಷ ಮತ್ತು ಸಮೃದ್ಧಿಯಿಂದ ತುಂಬಿರಲಿ.",
+    joy:"ನಿಮ್ಮ ಉಪಸ್ಥಿತಿಯಿಂದ ಈ ದಿನ ಇನ್ನಷ್ಟು ಸಂತೋಷವಾಗಲಿದೆ.",
+    thankyou:"🙏 ಧನ್ಯವಾದಗಳು!"
+  },
+
+  te:{
+    h1:"ఇంటి ప్రారంభ ఆహ్వానం",
+    invite:"దేవుని ఆశీర్వాదంతో మేము మీకు మా కొత్త ఇంటి ప్రారంభ వేడుకకు ఆహ్వానం అందిస్తున్నాము.",
+    home:"మా అందమైన ఇల్లు",
+    inviter1:"రామకృష్ణప్ప & గంగారత్నమ్మ",
+    inviter2:"నరసింహప్ప & నాగమ్మ",
+    bless:"ఈ ఇల్లు ఆనందం మరియు ఆశీర్వాదాలతో నిండిపోవాలి.",
+    joy:"మీ రాక మా ఆనందాన్ని మరింత పెంచుతుంది.",
+    thankyou:"🙏 ధన్యవాదాలు!"
+  }
+
+};
+
+let guestName="";
+let guestPhone="";
+
+function nextFrame(frame){
+
+  if(frame==='name'){
+
+    guestName=document.getElementById("username").value.trim();
+
+    if(!guestName){
+      alert("Please enter your name");
+      return;
+    }
+
+    document.getElementById("frameName").classList.add("hidden");
+    document.getElementById("framePhone").classList.remove("hidden");
+
+  }
+
+  else if(frame==='phone'){
+
+    const phone=document.getElementById("phone").value.trim();
+
+    const regex=/^(\+91)?[6-9]\d{9}$/;
+
+    if(!regex.test(phone)){
+      alert("Invalid phone number");
+      return;
+    }
+
+    guestPhone=phone.replace("+91","");
+
+    document.getElementById("framePhone").classList.add("hidden");
+    document.getElementById("frameLang").classList.remove("hidden");
+  }
+}
+
+function showLanguages(){
+
+  document.getElementById("langButtons").classList.remove("hidden");
+
+  document.getElementById("showLangBtn").classList.add("hidden");
+}
+
+function startInvite(lang){
+
+  document.getElementById("greetingText").innerHTML =
+  "Dear <span class='name-highlight'>"+guestName+"</span>";
+
+  document.getElementById("invH1").innerText=texts[lang].h1;
+  document.getElementById("invText").innerText=texts[lang].invite;
+  document.getElementById("homeTitle").innerText=texts[lang].home;
+  document.getElementById("inviter1").innerText=texts[lang].inviter1;
+  document.getElementById("inviter2").innerText=texts[lang].inviter2;
+  document.getElementById("invBless").innerText=texts[lang].bless;
+  document.getElementById("invJoy").innerText=texts[lang].joy;
+  document.getElementById("thankYou").innerText=texts[lang].thankyou;
+
+  document.getElementById("frameLang").classList.add("hidden");
+
+  document.getElementById("homePage").classList.remove("hidden");
+
+  setTimeout(()=>{
+
+    const music=document.getElementById("music");
+
+    music.play().catch(err=>console.log(err));
+
+    document.getElementById("leftDoor").classList.add("open-left");
+
+    document.getElementById("rightDoor").classList.add("open-right");
+
+    document.getElementById("light").classList.add("light-show");
+
+    document.getElementById("houseBox").classList.add("house-zoom");
+
+  },1000);
+
+  setTimeout(()=>{
+
+    document.getElementById("homePage").classList.add("hidden");
+
+    document.getElementById("detailsPage").classList.remove("hidden");
+
+    const whatsappBtn=document.getElementById("whatsappBtn");
+
+    whatsappBtn.classList.remove("hidden");
+
+    const msg = `
+🏠 Home Inauguration Invitation
+
+Dear ${guestName},
+
+You are warmly invited to our house warming ceremony.
+
+📍 Location:
+https://maps.google.com/?q=13.7833417,77.8098028
+
+🙏 We look forward to your presence.
+`;
+
+    whatsappBtn.href =
+    "https://wa.me/" + guestPhone +
+    "?text=" + encodeURIComponent(msg);
+
+  },3000);
+}
+
+</script>
+
+</body>
+</html>
